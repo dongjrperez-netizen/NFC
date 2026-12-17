@@ -1,0 +1,574 @@
+
+/* ==========================================
+   PAGE & BUSINESS CARD
+========================================== */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #07111f;
+}
+
+/* Loader shown until the backend data arrives */
+.card-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+}
+
+.card-loader-spinner {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #fd8b3d;
+  animation: card-spin 0.8s linear infinite;
+}
+
+@keyframes card-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-loader-spinner { animation-duration: 2.4s; }
+}
+
+.business-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  padding: 65px 30px 35px;
+  color: #fff;
+  background: #07111f;
+}
+
+/* ==========================================
+   ANIMATED BACKGROUND
+========================================== */
+
+/* Background image moves independently
+   so the profile and other elements stay still */
+.business-card::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -14px;
+  pointer-events: none;
+  background: url('/images/background.png') center / cover no-repeat;
+  transform: scale(1.035);
+  animation: backgroundWave 10s ease-in-out infinite alternate;
+}
+
+/* Animated smoke / soft glowing light */
+.business-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 55% 35% at 85% 22%,
+      rgba(255, 140, 55, 0.24),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 65% 45% at 15% 55%,
+      rgba(50, 110, 210, 0.18),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 70% 30% at 65% 92%,
+      rgba(255, 100, 35, 0.23),
+      transparent 75%
+    );
+  filter: blur(22px);
+  animation: smokeFlow 7s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundWave {
+  0% {
+    transform: translate3d(-10px, 3px, 0) scale(1.04);
+  }
+
+  50% {
+    transform: translate3d(10px, -14px, 0) scale(1.07);
+  }
+
+  100% {
+    transform: translate3d(-7px, 11px, 0) scale(1.045);
+  }
+}
+
+@keyframes smokeFlow {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(-24px, 10px, 0) scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate3d(26px, -34px, 0) scale(1.14);
+  }
+
+  100% {
+    opacity: 0.65;
+    transform: translate3d(-18px, 28px, 0) scale(1.06);
+  }
+}
+
+/* ==========================================
+   PROFILE
+========================================== */
+.profile-photo {
+  width: 125px;
+  height: 125px;
+  border: 1px solid #ffab6b;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile h1 {
+  margin: 19px 0 0;
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.7px;
+}
+
+.profile h2 {
+  margin: 5px 0 0;
+  color: #ff8a37;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.profile p {
+  max-width: 320px;
+  margin: 4px 0 0;
+  color: #f0f0f0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ==========================================
+   QR CODE
+========================================== */
+.qr-code-icon {
+  position: absolute;
+  top: 65px;
+  right: 30px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: #fff;
+  color: #07111f;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qr-code-icon:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+}
+
+.qr-code-icon:focus-visible {
+  outline: 3px solid #ff9a52;
+  outline-offset: 3px;
+}
+
+.qr-code-icon svg {
+  display: block;
+}
+
+.qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(2, 8, 18, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.qr-modal-card {
+  position: relative;
+  width: min(100%, 330px);
+  padding: 30px 24px 24px;
+  border: 1px solid rgba(255, 151, 82, 0.55);
+  border-radius: 24px;
+  background: #111d2c;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.qr-modal-card h2 {
+  margin: 0 32px 20px;
+  font-size: 20px;
+}
+
+.qr-modal-card p {
+  margin: 16px 0 0;
+  color: #b9c4d2;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qr-modal-code {
+  display: inline-flex;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.qr-modal-code svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.qr-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ==========================================
+   ACTION BUTTONS
+========================================== */
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 25px;
+}
+
+.actions button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  height: 43px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.actions button:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.save-button {
+  border: 1px solid #ffab70;
+  background: #ffab70;
+  color: #07111f;
+}
+
+.share-button {
+  border: 1px solid #d1d5db;
+  background: transparent;
+  color: #fff;
+}
+
+.action-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ==========================================
+   CONTACT INFORMATION
+========================================== */
+.contact-card {
+  margin-top: 32px;
+  padding: 15px 16px;
+  border-radius: 19px;
+  background: #192638;
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 53px;
+  color: #f8fafc;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.contact-row + .contact-row {
+  border-top: 1px solid #465164;
+}
+
+.contact-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.contact-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.arrow-icon,
+.portfolio-arrow-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.arrow-icon {
+  justify-self: end;
+}
+
+.arrow-placeholder {
+  width: 20px;
+}
+
+.contact-row:hover .arrow-icon {
+  transform: translateX(3px);
+}
+
+/* ==========================================
+   SOCIAL MEDIA
+========================================== */
+.social-section {
+  margin-top: 26px;
+}
+
+.social-section h3 {
+  margin: 0 0 17px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.social-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.social-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.social-item:hover {
+  transform: translateY(-4px);
+}
+
+/* ==========================================
+   PORTFOLIO BUTTON
+========================================== */
+.portfolio-button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  min-height: 57px;
+  margin-top: 18px;
+  padding: 0 18px;
+  border: 1px solid #fd8b3d;
+  border-radius: 18px;
+  background: rgba(208, 72, 19, 0.85);
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.portfolio-button:hover {
+  background: #e66b28;
+}
+
+.portfolio-web-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.portfolio-arrow-icon {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+}
+
+.portfolio-button:hover .portfolio-arrow-icon {
+  transform: translateX(4px);
+}
+
+.showcase-button {
+  margin-top: 12px;
+  border-color: #25f4ee;
+  background: rgba(17, 17, 17, 0.9);
+  box-shadow: 3px 3px 0 rgba(254, 44, 85, 0.75);
+}
+
+.showcase-button:hover {
+  background: #000;
+}
+
+/* ==========================================
+   BADGES
+========================================== */
+.badge-section {
+  margin-top: 26px;
+}
+
+.badge-section h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.badge-item:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.badge-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ==========================================
+   DESKTOP
+========================================== */
+@media (min-width: 600px) {
+  .page {
+    padding: 35px 16px;
+  }
+
+  .business-card {
+    min-height: 875px;
+    border-radius: 28px;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+@media (max-width: 360px) {
+  .business-card {
+    padding: 40px 20px 25px;
+  }
+
+  .qr-code-icon {
+    top: 40px;
+    right: 20px;
+  }
+
+  .profile h1 {
+    font-size: 27px;
+  }
+
+  .actions {
+    gap: 9px;
+  }
+
+  .actions button {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .social-item {
+    width: 42px;
+    height: 42px;
+  }
+
+  .contact-row {
+    column-gap: 9px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+@media (prefers-reduced-motion: reduce) {
+  .business-card::before,
+  .business-card::after {
+    animation: none;
+    transform: none;
+  }
+
+  .actions button,
+  .social-item,
+  .arrow-icon,
+  .portfolio-arrow-icon {
+    transition: none;
+  }
+}
