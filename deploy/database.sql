@@ -223,7 +223,7 @@ INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Admin','rogerjrperez286@gmail.com',NULL,'$2y$12$S3hDmJJG6PBrSasbs750xOr.VNZVK1Ib5muVnLsAW9FBAwRZPiyma',NULL,'2026-12-11 00:33:53','2026-12-11 00:33:53');
+INSERT INTO `users` VALUES (1,'Admin','rogerjrperez286@gmail.com',NULL,'$2y$12$aaHWIdkP7wOtziyV73Y0M.YGEZoo.7avNSzvMQ9YUCjLyPSom96X.',NULL,'2026-12-11 00:33:53','2026-12-16 17:05:03');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 
 /*!40000 ALTER TABLE `profiles` DISABLE KEYS */;
