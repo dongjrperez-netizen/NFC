@@ -51,16 +51,83 @@ const fallback: CardResponse = {
   badges: [],
 }
 
+function isCardResponse(value: unknown): value is CardResponse {
+  return typeof value === 'object' && value !== null && 'profile' in value
+}
+
+function readTestCookie() {
+  return document.cookie.match(/(?:^|;\s*)__test=([^;]*)/)?.[1] ?? null
+}
+
+/**
+ * Some free hosts (e.g. InfinityFree) answer requests that lack their `__test` cookie with a
+ * JavaScript challenge page instead of the real response. Background requests can't run it,
+ * so run it in a hidden iframe (same origin) and wait until it has set a fresh cookie.
+ */
+function passHostChallenge(url: string, timeoutMs = 8000): Promise<void> {
+  return new Promise((resolve) => {
+    const before = readTestCookie()
+    const iframe = document.createElement('iframe')
+    iframe.style.display = 'none'
+    iframe.setAttribute('aria-hidden', 'true')
+
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let poll: ReturnType<typeof setInterval> | undefined
+    const done = () => {
+      clearTimeout(timer)
+      clearInterval(poll)
+      iframe.remove()
+      resolve()
+    }
+
+    // The challenge sets the cookie, then redirects the frame to "...?i=1".
+    iframe.addEventListener('load', () => {
+      try {
+        if (iframe.contentWindow?.location.search.includes('i=1')) done()
+      } catch { /* not readable yet */ }
+    })
+    poll = setInterval(() => {
+      const now = readTestCookie()
+      if (now && now !== before) done()
+    }, 150)
+    timer = setTimeout(done, timeoutMs)
+
+    iframe.src = url
+    document.body.appendChild(iframe)
+  })
+}
+
+async function fetchCard(url: string): Promise<CardResponse> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const text = await $fetch<string>(url, {
+      responseType: 'text',
+      headers: { Accept: 'application/json' },
+      // Always ask the server, so admin changes show without a manual refresh.
+      cache: 'no-store',
+      // Don't leave visitors on the loader forever if the backend is slow/down.
+      timeout: 10000,
+    })
+
+    try {
+      const json: unknown = JSON.parse(text)
+      if (isCardResponse(json)) return json
+    } catch { /* got HTML (host challenge) instead of JSON */ }
+
+    if (attempt === 0) await passHostChallenge(url)
+  }
+
+  throw new Error('Card API did not return card data')
+}
+
 export async function useBusinessCard() {
   const { public: { apiBase } } = useRuntimeConfig()
 
-  const { data, status } = await useFetch<CardResponse>(`${apiBase}/api/card`, {
-    key: 'business-card',
+  const { data, status } = await useAsyncData<CardResponse>(
+    'business-card',
+    () => fetchCard(`${apiBase}/api/card`),
     // Fetch in the browser so admin changes show live, even on the static (nuxt generate) build.
-    server: false,
-    // Don't leave visitors on the loader forever if the backend is slow/down.
-    timeout: 10000,
-  })
+    { server: false },
+  )
 
   // True until the backend answers (or fails). The page shows a loader meanwhile.
   const loading = computed(() => status.value === 'idle' || status.value === 'pending')

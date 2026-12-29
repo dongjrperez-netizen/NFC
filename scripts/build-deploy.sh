@@ -16,13 +16,21 @@ API_BASE="${NUXT_PUBLIC_API_BASE:-/backend}"
 MYSQL_BIN="${MYSQL_BIN:-/c/xampp/mysql/bin}"
 
 echo "==> Cleaning $OUT"
-rm -rf "$OUT"
+# Empty the folder rather than deleting it (Windows can't remove a folder an editor has open).
+# The one-off SQL update files (update-*.sql) are kept.
+mkdir -p "$OUT"
+find "$OUT" -mindepth 1 -maxdepth 1 ! -name 'update-*.sql' -exec rm -rf {} +
 mkdir -p "$HT/backend/laravel"
 
 echo "==> Building Nuxt (apiBase=$API_BASE)"
 cd "$ROOT"
 # MSYS2_ENV_CONV_EXCL stops Git Bash turning "/backend" into a Windows path.
-MSYS2_ENV_CONV_EXCL="NUXT_PUBLIC_API_BASE" NUXT_PUBLIC_API_BASE="$API_BASE" npx nuxi generate
+# Each build puts its JS/CSS in a new folder (_nuxt/v<timestamp>/). The host caches "not found"
+# answers, so reusing old URLs can keep serving a 404 even after the files are uploaded.
+ASSETS_DIR="/_nuxt/v$(date +%Y%m%d%H%M%S)/"
+echo "    assets dir: $ASSETS_DIR"
+MSYS2_ENV_CONV_EXCL="NUXT_PUBLIC_API_BASE;NUXT_APP_BUILD_ASSETS_DIR" \
+  NUXT_APP_BUILD_ASSETS_DIR="$ASSETS_DIR" NUXT_PUBLIC_API_BASE="$API_BASE" npx nuxi generate
 cp -r "$ROOT/.output/public/." "$HT/"
 
 echo "==> Copying Laravel app"
@@ -123,6 +131,8 @@ echo "==> Zipping"
 cd "$HT"
 # Windows' bsdtar writes a standard zip with forward-slash paths (Linux-safe).
 /c/Windows/System32/tar.exe -a -cf ../htdocs.zip *
+# Card-only zip: upload + Unzip in htdocs/ when only the frontend changed.
+/c/Windows/System32/tar.exe -a -cf ../frontend.zip index.html 200.html 404.html _payload.json favicon.ico robots.txt images _nuxt
 
 echo
 echo "Done:"
